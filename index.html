@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexStore - Premium Shopping</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Notifications Container -->
+    <div id="notification-container"></div>
+
+    <!-- Auth View -->
+    <section id="auth-view" class="view active">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="logo">
+                    <i class="fa-solid fa-cube"></i>
+                    <h1>NexStore</h1>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Enter your credentials to access your dashboard.</p>
+                <form id="login-form">
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="username" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login <i class="fa-solid fa-arrow-right"></i></button>
+                </form>
+                <div class="auth-footer">
+                    <p>Demo Credentials:</p>
+                    <small>Owner: <b>admin</b> / <b>admin</b></small>
+                    <small>User: <b>user</b> / <b>user</b></small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin View -->
+    <section id="admin-view" class="view hidden">
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-cube"></i>
+                <span>NexAdmin</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</li>
+                <li data-tab="products"><i class="fa-solid fa-box"></i> Products</li>
+                <li data-tab="orders"><i class="fa-solid fa-truck-fast"></i> Orders</li>
+            </ul>
+            <button id="admin-logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </nav>
+        <main class="admin-content">
+            <header>
+                <h2 id="page-title">Dashboard</h2>
+                <div class="user-profile">
+                    <span>Owner</span>
+                    <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+                </div>
+            </header>
+
+            <!-- Admin Pages -->
+            <div id="dashboard-page" class="admin-page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fa-solid fa-dollar-sign"></i></div>
+                        <div class="info">
+                            <h3>Total Revenue</h3>
+                            <p id="total-revenue">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                        <div class="info">
+                            <h3>Total Orders</h3>
+                            <p id="total-orders-count">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="info">
+                            <h3>Active Users</h3>
+                            <p>12</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="products-page" class="admin-page hidden">
+                <div class="page-actions">
+                    <button class="btn-primary" id="add-product-btn"><i class="fa-solid fa-plus"></i> Add
+                        Product</button>
+                </div>
+                <div class="products-table-container">
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Products rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="orders-page" class="admin-page hidden">
+                <div class="orders-list" id="orders-list">
+                    <!-- Orders rendered here -->
+                </div>
+                <div id="map-modal" class="modal hidden">
+                    <div class="modal-content map-content">
+                        <span class="close-modal">&times;</span>
+                        <h3>Order Location</h3>
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Add Product Modal -->
+        <div id="product-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h3 id="product-modal-title">Add New Product</h3>
+                <form id="product-form">
+                    <input type="hidden" id="product-id">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="p-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($)</label>
+                        <input type="number" id="p-price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" id="p-image" placeholder="https://..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="p-desc" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Product</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- User View -->
+    <section id="user-view" class="view hidden">
+        <header class="shop-header">
+            <div class="logo">
+                <i class="fa-solid fa-cube"></i>
+                <span>NexStore</span>
+            </div>
+            <nav>
+                <button id="my-orders-btn" class="icon-btn" title="My Orders">
+                    <i class="fa-solid fa-box-open"></i>
+                </button>
+                <button id="cart-btn" class="icon-btn">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cart-count" class="badge">0</span>
+                </button>
+                <button id="user-logout" class="icon-btn"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </nav>
+        </header>
+
+        <main class="shop-content">
+            <div class="hero">
+                <h1>Discover the Future of Shopping</h1>
+                <p>Premium products delivered to your doorstep.</p>
+            </div>
+
+            <div class="products-grid" id="shop-products">
+                <!-- Products rendered here -->
+            </div>
+        </main>
+
+        <!-- Cart Modal -->
+        <div id="cart-modal" class="modal hidden">
+            <div class="modal-content cart-content">
+                <span class="close-modal">&times;</span>
+                <h3>Your Cart</h3>
+                <div id="cart-items">
+                    <!-- Cart items -->
+                </div>
+                <div class="cart-summary">
+                    <div class="discount-section">
+                        <input type="text" id="discount-code" placeholder="Discount Code">
+                        <button id="apply-discount">Apply</button>
+                    </div>
+                    <div class="totals">
+                        <p>Subtotal: <span id="cart-subtotal">$0.00</span></p>
+                        <p>Discount: <span id="cart-discount">-$0.00</span></p>
+                        <h4>Total: <span id="cart-total">$0.00</span></h4>
+                    </div>
+                    <button id="checkout-btn" class="btn-primary full-width">Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Modal -->
+        <div id="checkout-modal" class="modal hidden">
+            <div class="modal-content checkout-content">
+                <span class="close-modal">&times;</span>
+                <h3>Checkout</h3>
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="c-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="c-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="c-payment">
+                            <option value="cod">Cash on Delivery</option>
+                            <option value="card">Credit Card</option>
+                            <option value="bank">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="form-group location-group">
+                        <label>Delivery Location</label>
+                        <button type="button" id="share-location-btn" class="btn-secondary">
+                            <i class="fa-solid fa-location-crosshairs"></i> Share GPS Location
+                        </button>
+                        <p id="location-status" class="status-text"></p>
+                        <input type="hidden" id="c-lat">
+                        <input type="hidden" id="c-lng">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Place Order</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Orders Modal -->
+        <div id="user-orders-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h3>My Orders</h3>
+                <div id="user-orders-list">
+                    <!-- User orders rendered here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thank You View -->
+    <section id="thank-you-view" class="view hidden">
+        <div class="thank-you-card">
+            <div class="icon-circle">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2>Thank You for Your Order!</h2>
+            <p>We have received your order and will contact you soon.</p>
+            <button id="back-to-shop-btn" class="btn-primary">Continue Shopping</button>
+        </div>
+    </section>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- App Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
